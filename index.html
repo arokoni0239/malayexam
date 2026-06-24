@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMAS — Peperiksaan Akhir Bahasa Malaysia (3 Foundation)</title>
+<style>
+  :root{
+    --cream:#FFF8EC;
+    --navy:#1B3A6B;
+    --sky:#2E9BF0;
+    --coral:#FF6B5B;
+    --leaf:#33A65C;
+    --gold:#FFB347;
+    --ink:#22324F;
+    --paper:#FFFFFF;
+    --line:#E7DEC8;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Trebuchet MS', 'Segoe UI', sans-serif;
+    background:
+      radial-gradient(circle at 8% 8%, #FFE9B8 0%, transparent 35%),
+      radial-gradient(circle at 95% 4%, #BEE3FF 0%, transparent 30%),
+      var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:24px 18px 80px;}
+
+  /* HEADER */
+  .letterhead{
+    display:flex;align-items:center;gap:16px;
+    background:var(--paper);
+    border:3px solid var(--navy);
+    border-radius:var(--radius);
+    padding:16px 20px;
+    margin-bottom:18px;
+    box-shadow:0 6px 0 var(--line);
+  }
+  .crest{
+    width:58px;height:58px;border-radius:50%;
+    background:conic-gradient(from 90deg, var(--sky), var(--leaf), var(--gold), var(--coral), var(--sky));
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    box-shadow:inset 0 0 0 4px var(--paper);
+  }
+  .crest span{font-size:22px;}
+  .school-name{font-size:13px;letter-spacing:.5px;color:var(--navy);font-weight:700;line-height:1.3;}
+  .school-name small{display:block;font-weight:400;color:#5A6B8C;font-size:11px;}
+  .exam-tag{
+    margin-left:auto;text-align:right;
+  }
+  .exam-tag .badge{
+    background:var(--coral);color:#fff;font-weight:700;
+    padding:4px 12px;border-radius:20px;font-size:12px;letter-spacing:.5px;
+  }
+  .exam-tag .yr{display:block;margin-top:4px;font-size:11px;color:#5A6B8C;}
+
+  .title-band{
+    text-align:center;margin:10px 0 22px;
+  }
+  .title-band h1{
+    font-size:26px;margin:0;color:var(--navy);
+    text-shadow:2px 2px 0 var(--gold);
+  }
+  .title-band p{margin:6px 0 0;color:#5A6B8C;font-size:14px;}
+
+  /* STUDENT INFO CARD */
+  .info-card{
+    background:var(--paper);border-radius:var(--radius);
+    border:2px dashed var(--sky);
+    padding:16px 20px;margin-bottom:22px;
+    display:flex;flex-wrap:wrap;gap:16px;
+  }
+  .info-card label{font-size:13px;font-weight:700;color:var(--navy);display:block;margin-bottom:4px;}
+  .info-card input{
+    width:100%;padding:8px 10px;border:1.5px solid var(--line);
+    border-radius:10px;font-size:14px;font-family:inherit;
+  }
+  .info-card .field{flex:1;min-width:140px;}
+
+  /* SECTION CARD */
+  .qcard{
+    background:var(--paper);
+    border-radius:var(--radius);
+    border:1.5px solid var(--line);
+    padding:20px 22px;margin-bottom:20px;
+    box-shadow:0 4px 0 var(--line);
+    position:relative;
+  }
+  .qcard .qnum{
+    position:absolute;top:-14px;left:-14px;
+    background:var(--leaf);color:#fff;font-weight:700;
+    width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;box-shadow:0 3px 0 #237a41;
+  }
+  .qcard h3{
+    margin:4px 0 14px 12px;color:var(--navy);font-size:16px;
+    border-bottom:2px solid var(--gold);padding-bottom:8px;
+  }
+  .qcard .instr{
+    font-style:italic;color:#6b7a99;font-size:13px;margin:-8px 0 14px 12px;
+  }
+  .qbody{margin-left:12px;}
+
+  /* MCQ options as pill buttons */
+  .opt-row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px;}
+  .opt-btn{
+    border:2px solid var(--sky);background:#EFF8FF;color:var(--navy);
+    padding:8px 16px;border-radius:30px;font-size:14px;cursor:pointer;
+    font-family:inherit;font-weight:600;transition:.15s;
+  }
+  .opt-btn:hover{background:var(--sky);color:#fff;}
+  .opt-btn.selected{background:var(--sky);color:#fff;box-shadow:0 3px 0 #1d6fb0;}
+  .q-stem{font-size:14.5px;margin-bottom:4px;line-height:1.6;}
+  .q-block{margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed var(--line);}
+  .q-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+
+  /* matching */
+  .match-row{display:flex;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap;}
+  .match-row img{width:64px;height:64px;object-fit:contain;background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:4px;}
+  .match-row .imglabel{
+    width:64px;height:64px;display:flex;align-items:center;justify-content:center;
+    background:#fafafa;border:1px solid var(--line);border-radius:10px;font-size:11px;text-align:center;color:#888;
+  }
+  select.match-select{
+    flex:1;min-width:160px;padding:8px 10px;border:1.5px solid var(--line);
+    border-radius:10px;font-size:14px;font-family:inherit;background:#fff;
+  }
+
+  /* fill blanks */
+  .blank-input{
+    border:none;border-bottom:2.5px solid var(--coral);
+    background:transparent;font-size:14.5px;font-weight:700;color:var(--navy);
+    padding:2px 6px;width:140px;text-align:center;font-family:inherit;
+  }
+  .blank-input:focus{outline:none;background:#FFF3EE;}
+  textarea.long-ans{
+    width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:10px;
+    padding:8px 10px;font-family:inherit;font-size:14px;resize:vertical;
+  }
+  input.line-ans{
+    width:100%;border:none;border-bottom:1.5px dotted var(--ink);
+    background:transparent;font-size:14px;padding:6px 4px;font-family:inherit;
+  }
+  input.line-ans:focus{outline:none;background:#F6F9FF;}
+
+  /* labelling diagram */
+  .label-figure{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;justify-content:center;}
+  .label-figure img{width:200px;}
+  .label-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-width:260px;}
+  .label-item{display:flex;align-items:center;gap:6px;font-size:13px;}
+  .label-item span{flex:0 0 70px;color:#6b7a99;}
+  .label-item select{flex:1;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);font-family:inherit;font-size:13px;}
+
+  /* sentence builder */
+  .word-bank{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+  .word-chip{
+    background:var(--gold);color:#5b3d00;font-weight:700;
+    padding:6px 12px;border-radius:8px;font-size:13px;
+  }
+
+  /* submit button */
+  .submit-zone{text-align:center;margin:34px 0;}
+  .submit-btn{
+    background:var(--coral);color:#fff;border:none;font-weight:700;
+    font-size:17px;padding:14px 44px;border-radius:40px;cursor:pointer;
+    box-shadow:0 5px 0 #c64537;font-family:inherit;letter-spacing:.5px;
+  }
+  .submit-btn:hover{transform:translateY(-2px);}
+  .submit-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #c64537;}
+
+  .progress-bar{
+    position:sticky;top:0;z-index:50;
+    background:var(--cream);padding:10px 0 6px;
+  }
+  .progress-track{height:10px;background:#EADFC2;border-radius:10px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--sky),var(--leaf));width:0%;transition:width .3s;}
+  .progress-label{font-size:12px;color:#6b7a99;margin-top:4px;text-align:right;}
+
+  /* RESULTS */
+  .results-screen{display:none;}
+  .score-hero{
+    text-align:center;background:var(--paper);border-radius:var(--radius);
+    border:3px solid var(--gold);padding:30px 20px;margin-bottom:24px;
+    box-shadow:0 6px 0 var(--line);
+  }
+  .score-ring{
+    width:150px;height:150px;border-radius:50%;margin:0 auto 16px;
+    display:flex;align-items:center;justify-content:center;
+    background:conic-gradient(var(--leaf) 0deg, var(--leaf) calc(var(--pct,0)*3.6deg), #EFE7D2 calc(var(--pct,0)*3.6deg));
+    position:relative;
+  }
+  .score-ring::before{
+    content:'';position:absolute;width:118px;height:118px;border-radius:50%;background:var(--paper);
+  }
+  .score-ring .num{position:relative;font-size:30px;font-weight:800;color:var(--navy);}
+  .score-hero h2{margin:0 0 4px;color:var(--navy);}
+  .score-hero .grade{font-size:15px;color:#6b7a99;}
+  .review-block{
+    background:var(--paper);border-radius:14px;border:1.5px solid var(--line);
+    padding:14px 18px;margin-bottom:12px;
+  }
+  .review-block h4{margin:0 0 8px;color:var(--navy);font-size:14px;border-bottom:1px solid var(--line);padding-bottom:6px;}
+  .review-line{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-bottom:6px;line-height:1.5;}
+  .mark{flex:0 0 20px;font-weight:800;}
+  .mark.correct{color:var(--leaf);}
+  .mark.wrong{color:var(--coral);}
+  .your-ans{color:#444;}
+  .correct-ans{color:var(--leaf);font-weight:700;}
+  .restart-btn{
+    display:block;margin:24px auto 0;background:var(--sky);color:#fff;border:none;
+    font-weight:700;padding:12px 30px;border-radius:30px;cursor:pointer;font-family:inherit;
+    box-shadow:0 4px 0 #1d6fb0;
+  }
+  footer{text-align:center;color:#9aa6c0;font-size:12px;margin-top:30px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="letterhead">
+    <div class="crest"><span>📘</span></div>
+    <div class="school-name">
+      INTERNATIONAL MODERN ARABIC SCHOOL
+      <small>المدرسة العربية العالمية الحديثة · Putrajaya, Malaysia</small>
+    </div>
+    <div class="exam-tag">
+      <span class="badge">REVISION 3</span>
+      <span class="yr">Final Examination 2025/26</span>
+    </div>
+  </div>
+
+  <div class="title-band">
+    <h1>Peperiksaan Akhir Semester 2 — Bahasa Malaysia</h1>
+    <p>3 Foundation · Unit 7–9: Keluarga · Pantai · Anggota Badan</p>
+  </div>
+
+  <div id="examScreen">
+
+    <div class="progress-bar">
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+      <div class="progress-label" id="progLabel">0 / 0 soalan dijawab</div>
+    </div>
+
+    <div class="info-card">
+      <div class="field"><label>NAMA</label><input id="studentName" type="text" placeholder="Tulis nama anda"></div>
+      <div class="field"><label>KELAS</label><input id="studentClass" type="text" placeholder="Tulis kelas anda"></div>
+    </div>
+
+    <!-- SECTION 1 -->
+    <div class="qcard" data-section="1">
+      <div class="qnum">1</div>
+      <h3>Bulatkan (pilih) perkataan yang betul berdasarkan gambar</h3>
+      <p class="instr">Click the correct word for each picture.</p>
+      <div class="qbody" id="sec1"></div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="qcard" data-section="2">
+      <div class="qnum">2</div>
+      <h3>Padankan gambar dengan perkataan yang betul (Pantai)</h3>
+      <p class="instr">Choose the matching word for each beach picture.</p>
+      <div class="qbody" id="sec2"></div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="qcard" data-section="3">
+      <div class="qnum">3</div>
+      <h3>Padankan gambar dengan perkataan yang betul (Pantai 2)</h3>
+      <p class="instr">Choose the matching word for each picture.</p>
+      <div class="qbody" id="sec3"></div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="qcard" data-section="4">
+      <div class="qnum">4</div>
+      <h3>Labelkan anggota badan dengan betul</h3>
+      <p class="instr">Label each body part correctly using the word bank.</p>
+      <div class="qbody">
+        <div class="label-figure">
+          <div style="text-align:center;">
+            <div style="width:160px;height:220px;margin:0 auto;background:#fafafa;border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:48px;">🧒</div>
+            <p style="font-size:11px;color:#9aa6c0;">(rajah anggota badan)</p>
+          </div>
+          <div class="label-grid" id="sec4"></div>
+        </div>
+        <div class="word-bank" style="margin-top:10px;">
+          <span style="font-size:12px;color:#6b7a99;width:100%;">Bank perkataan: telinga · lutut · kaki · rambut · tangan · kepala · siku · ibu jari · mulut · perut · jari · hidung · mata · gigi · bahu · dada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="qcard" data-section="5">
+      <div class="qnum">5</div>
+      <h3>Pilih jawapan yang sesuai (Kata Ganti Nama)</h3>
+      <p class="instr">Choose the correct pronoun.</p>
+      <div class="qbody" id="sec5"></div>
+    </div>
+
+    <!-- SECTION 6 -->
+    <div class="qcard" data-section="6">
+      <div class="qnum">6</div>
+      <h3>Isi tempat kosong dengan kata adjektif rupa paras yang sesuai</h3>
+      <p class="instr">Fill in the blank with the correct adjective. Word bank: coklat, pendek, hitam, bulat, besar</p>
+      <div class="qbody" id="sec6"></div>
+    </div>
+
+    <!-- SECTION 7 -->
+    <div class="qcard" data-section="7">
+      <div class="qnum">7</div>
+      <h3>Jawab soalan berdasarkan petikan</h3>
+      <p class="instr" style="font-style:normal;background:#FBF6E9;padding:10px 12px;border-radius:10px;color:#5b4a1e;">
+        Keluarga Adam membersihkan halaman rumah. Mereka bekerjasama agar kerja menjadi ringan.
+        Ayah Adam memotong rumput yang panjang. Ibu Adam pula menyiram pokok bunga.
+        Adam dan abangnya mengecat pagar rumah mereka. Halaman rumah mereka kelihatan bersih dan ceria.
+      </p>
+      <div class="qbody" id="sec7"></div>
+    </div>
+
+    <!-- SECTION 8 -->
+    <div class="qcard" data-section="8">
+      <div class="qnum">8</div>
+      <h3>Padankan gambar dengan ayat yang betul</h3>
+      <p class="instr">Choose the matching sentence for each picture (anggota badan & fungsinya).</p>
+      <div class="qbody" id="sec8"></div>
+    </div>
+
+    <!-- SECTION 9 -->
+    <div class="qcard" data-section="9">
+      <div class="qnum">9</div>
+      <h3>Susun semua kosa kata sehingga membentuk ayat lengkap</h3>
+      <p class="instr">Tips: 1) Start with a capital letter. 2) End with a full stop.</p>
+      <div class="qbody" id="sec9"></div>
+    </div>
+
+    <!-- SECTION 10 -->
+    <div class="qcard" data-section="10">
+      <div class="qnum">10</div>
+      <h3>Pilih ayat yang bersesuaian dengan gambar</h3>
+      <p class="instr">Choose the sentence that matches each picture.</p>
+      <div class="qbody" id="sec10"></div>
+    </div>
+
+    <div class="submit-zone">
+      <button class="submit-btn" id="submitBtn">HANTAR JAWAPAN ✓</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div class="results-screen" id="resultsScreen">
+    <div class="score-hero">
+      <div class="score-ring" id="scoreRing"><div class="num" id="scoreNum">0%</div></div>
+      <h2 id="scoreText">Markah Anda</h2>
+      <div class="grade" id="gradeText"></div>
+      <div id="studentInfoOut" style="margin-top:10px;font-size:13px;color:#6b7a99;"></div>
+    </div>
+    <div id="reviewArea"></div>
+    <button class="restart-btn" id="restartBtn">Cuba Lagi (Restart)</button>
+  </div>
+
+  <footer>IMAS Putrajaya · Foundation Bahasa Malaysia · Online Exam System</footer>
+</div>
+
+<script>
+/* ============== DATA MODEL ============== */
+/* Each question: {id, type, prompt, options[], answer, points} */
+
+const questions = [];
+
+/* SECTION 1: round the correct word (6 items) */
+const sec1Data = [
+  {img:"👨", opts:["abang","ayah","ibu"], ans:"ayah"},
+  {img:"👩‍🦰", opts:["nenek","ibu","abang"], ans:"ibu"},
+  {img:"👦", opts:["abang","kakak","datuk"], ans:"abang"},
+  {img:"👴", opts:["nenek","datuk","ibu"], ans:"datuk"},
+  {img:"👧", opts:["bayi","kakak","abang"], ans:"kakak"},
+  {img:"👪", opts:["kawan","abang","keluarga"], ans:"keluarga"},
+];
+sec1Data.forEach((d,i)=>{
+  questions.push({id:`s1_${i}`, type:"mcq", section:1, prompt:`${d.img}`, options:d.opts, answer:d.ans, points:1});
+});
+
+/* SECTION 2: matching beach items set 1 */
+const sec2Data = [
+  {label:"🏰 (istana berbentuk pasir di pantai)", ans:"istana pasir"},
+  {label:"🏠 (menara cahaya di tepi laut)", ans:"rumah api"},
+  {label:"🌊 (air biru bergelombang)", ans:"laut"},
+  {label:"🪣 (bekas & penyodok untuk bermain pasir)", ans:"baldi dan penyodok"},
+  {label:"🐚 (cangkerang kecil di pantai)", ans:"kulit siput"},
+];
+const sec2Options = ["kulit siput","istana pasir","baldi dan penyodok","laut","rumah api"];
+sec2Data.forEach((d,i)=>{
+  questions.push({id:`s2_${i}`, type:"match", section:2, prompt:d.label, options:sec2Options, answer:d.ans, points:1});
+});
+
+/* SECTION 3: matching beach items set 2 */
+const sec3Data = [
+  {label:"⛵ (kenderaan air kecil)", ans:"bot"},
+  {label:"🦀 (haiwan bercangkang dengan sepit)", ans:"ketam"},
+  {label:"🛟 (pelampung getah untuk berenang)", ans:"pelampung"},
+  {label:"⚽ (bola untuk bermain di pantai)", ans:"bola"},
+  {label:"🐦 (haiwan yang terbang di langit pantai)", ans:"burung"},
+];
+const sec3Options = ["bot","ketam","pelampung","bola","burung"];
+sec3Data.forEach((d,i)=>{
+  questions.push({id:`s3_${i}`, type:"match", section:3, prompt:d.label, options:sec3Options, answer:d.ans, points:1});
+});
+
+/* SECTION 4: body labelling */
+const sec4Data = [
+  {label:"Bahagian atas kepala", ans:"rambut"},
+  {label:"Bahagian atas badan", ans:"kepala"},
+  {label:"Untuk mendengar", ans:"telinga"},
+  {label:"Untuk melihat", ans:"mata"},
+  {label:"Untuk menghidu", ans:"hidung"},
+  {label:"Untuk mengunyah", ans:"gigi"},
+  {label:"Untuk makan/bercakap", ans:"mulut"},
+  {label:"Sendi antara badan & lengan", ans:"bahu"},
+  {label:"Bahagian hadapan atas badan", ans:"dada"},
+  {label:"Bahagian tengah badan", ans:"perut"},
+  {label:"Sendi pertengahan lengan", ans:"siku"},
+  {label:"Hujung lengan untuk memegang", ans:"tangan"},
+  {label:"Hujung tangan (5 pada setiap tangan)", ans:"jari"},
+  {label:"Jari yang paling besar", ans:"ibu jari"},
+  {label:"Sendi pertengahan kaki", ans:"lutut"},
+  {label:"Bahagian bawah badan untuk berjalan", ans:"kaki"},
+];
+const sec4Options = ["telinga","lutut","kaki","rambut","tangan","kepala","siku","ibu jari","mulut","perut","jari","hidung","mata","gigi","bahu","dada"];
+sec4Data.forEach((d,i)=>{
+  questions.push({id:`s4_${i}`, type:"match", section:4, prompt:d.label, options:sec4Options, answer:d.ans, points:1});
+});
+
+/* SECTION 5: pronouns */
+const sec5Data = [
+  {prompt:'1. Ini Sarah. _______ suka berenang di kolam.', opts:["Dia","Kamu"], ans:"Dia"},
+  {prompt:'2. Nama saya Ali. _______ suka minum susu.', opts:["Awak","Saya"], ans:"Saya"},
+  {prompt:'3. John dan Ryan bermain badminton. _______ bermain petang ini.', opts:["Mereka","Aku"], ans:"Mereka"},
+  {prompt:'4. "_______ mahu makan apa?" tanya Cikgu Siti kepada Hamza.', opts:["Kamu","Saya"], ans:"Kamu"},
+  {prompt:'5. Saya, Hana dan Leen suka menyanyi. _______ menyanyi bersama-sama.', opts:["Kami","Dia"], ans:"Kami"},
+];
+sec5Data.forEach((d,i)=>{
+  questions.push({id:`s5_${i}`, type:"mcq", section:5, prompt:d.prompt, options:d.opts, answer:d.ans, points:1});
+});
+
+/* SECTION 6: adjectives fill blank */
+const sec6Data = [
+  {prompt:"31. Rambut Ihsan ___________.", ans:"pendek"},
+  {prompt:"32. Warna rambut Ihsan ___________.", ans:"hitam"},
+  {prompt:"33. Muka Ihsan bentuk ___________.", ans:"bulat"},
+  {prompt:"34. Mata Ihsan ___________.", ans:"besar"},
+  {prompt:"35. Warna mata Ihsan ___________.", ans:"coklat"},
+];
+const sec6Options = ["coklat","pendek","hitam","bulat","besar"];
+sec6Data.forEach((d,i)=>{
+  questions.push({id:`s6_${i}`, type:"select", section:6, prompt:d.prompt, options:sec6Options, answer:d.ans, points:1});
+});
+
+/* SECTION 7: comprehension */
+const sec7Data = [
+  {prompt:"1. Keluarga Adam membersihkan apa?", ans:"keluarga adam membersihkan halaman rumah", type:"text"},
+  {prompt:"2. Ibu Adam buat apa?", ans:"ibu adam menyiram pokok bunga", type:"text"},
+  {prompt:"3. Siapakah yang memotong rumput yang panjang?", ans:"ayah adam memotong rumput yang panjang", type:"text"},
+  {prompt:"4. Adam dan abangnya mengecat apa?", ans:"adam dan abangnya mengecat pagar rumah mereka", type:"text"},
+  {prompt:"5. Halaman rumah bersih dan _______.", opts:["Gembira","Ceria"], ans:"Ceria", type:"mcq"},
+];
+sec7Data.forEach((d,i)=>{
+  if(d.type==="mcq"){
+    questions.push({id:`s7_${i}`, type:"mcq", section:7, prompt:d.prompt, options:d.opts, answer:d.ans, points:1});
+  } else {
+    questions.push({id:`s7_${i}`, type:"text", section:7, prompt:d.prompt, answer:d.ans, points:1});
+  }
+});
+
+/* SECTION 8: matching sentences to pictures */
+const sec8Data = [
+  {label:"🚶 (seorang lelaki sedang berjalan)", ans:"Ahmed guna kaki untuk berjalan."},
+  {label:"🌼👃 (seorang lelaki menghidu bunga)", ans:"Aiman guna hidung untuk menghidu bunga."},
+  {label:"🍲👅 (seorang budak makan sup)", ans:"Ali guna lidah untuk makan sup."},
+  {label:"🔍👁️ (seorang budak melihat melalui kanta pembesar)", ans:"Abu guna mata untuk melihat."},
+  {label:"📱✋ (jari menyentuh skrin telefon)", ans:"Aminah guna tangan untuk menyentuh."},
+];
+const sec8Options = [
+  "Ali guna lidah untuk makan sup.",
+  "Abu guna mata untuk melihat.",
+  "Ahmed guna kaki untuk berjalan.",
+  "Aminah guna tangan untuk menyentuh.",
+  "Aiman guna hidung untuk menghidu bunga."
+];
+sec8Data.forEach((d,i)=>{
+  questions.push({id:`s8_${i}`, type:"match", section:8, prompt:d.label, options:sec8Options, answer:d.ans, points:1});
+});
+
+/* SECTION 9: sentence ordering (text input, lenient check) */
+const sec9Data = [
+  {words:"bayi, Tangan, kecil, itu", ans:"tangan bayi itu kecil."},
+  {words:"datuk, saya, Rambut, putih.", ans:"rambut datuk saya putih."},
+  {words:"pesek., saya, kawan, Hidung", ans:"hidung kawan saya pesek."},
+];
+sec9Data.forEach((d,i)=>{
+  questions.push({id:`s9_${i}`, type:"sentence", section:9, prompt:`Perkataan: ${d.words}`, answer:d.ans, points:1});
+});
+
+/* SECTION 10: choose sentence matching picture */
+const sec10Data = [
+  {label:"56. 🌷🚿 (budak menyiram pokok bunga)", ans:"Amin menyiram pokok bunga."},
+  {label:"57. 📖🛋️ (budak perempuan membaca buku)", ans:"Kakak membaca buku cerita."},
+  {label:"58. 🍲👵 (nenek memasak)", ans:"Nenek memasak di dapur."},
+  {label:"59. 🐱🧒 (budak bermain dengan kucing)", ans:"Adik bermain dengan anak kucing."},
+  {label:"60. 🚲🏪 (pak cik menunggang basikal)", ans:"Pak Cik menunggang basikal ke pasar."},
+];
+const sec10Options = [
+  "Amin menyiram pokok bunga.",
+  "Kakak membaca buku cerita.",
+  "Nenek memasak di dapur.",
+  "Adik bermain dengan anak kucing.",
+  "Pak Cik menunggang basikal ke pasar."
+];
+sec10Data.forEach((d,i)=>{
+  questions.push({id:`s10_${i}`, type:"match", section:10, prompt:d.label, options:sec10Options, answer:d.ans, points:1});
+});
+
+/* ============== STATE ============== */
+const userAnswers = {};
+
+/* ============== RENDER ============== */
+function renderMCQ(container, q){
+  const block = document.createElement('div');
+  block.className = "q-block";
+  const stem = document.createElement('div');
+  stem.className = "q-stem";
+  stem.textContent = q.prompt;
+  block.appendChild(stem);
+  const row = document.createElement('div');
+  row.className = "opt-row";
+  q.options.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.type="button";
+    btn.className="opt-btn";
+    btn.textContent = opt;
+    btn.onclick = ()=>{
+      row.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      userAnswers[q.id] = opt;
+      updateProgress();
+    };
+    row.appendChild(btn);
+  });
+  block.appendChild(row);
+  container.appendChild(block);
+}
+
+function renderMatch(container, q){
+  const row = document.createElement('div');
+  row.className = "match-row";
+  const label = document.createElement('div');
+  label.className = "imglabel";
+  label.textContent = q.prompt.split(' ')[0] || "🖼️";
+  label.title = q.prompt;
+  row.appendChild(label);
+  const desc = document.createElement('div');
+  desc.style.flex="1";
+  desc.style.fontSize="13px";
+  desc.style.color="#5A6B8C";
+  desc.textContent = q.prompt;
+  row.appendChild(desc);
+  const sel = document.createElement('select');
+  sel.className = "match-select";
+  const blank = document.createElement('option');
+  blank.value=""; blank.textContent="— pilih jawapan —";
+  sel.appendChild(blank);
+  q.options.forEach(opt=>{
+    const o = document.createElement('option');
+    o.value=opt; o.textContent=opt;
+    sel.appendChild(o);
+  });
+  sel.onchange = ()=>{ userAnswers[q.id]=sel.value; updateProgress(); };
+  row.appendChild(sel);
+  container.appendChild(row);
+}
+
+function renderSelect(container, q){
+  const block = document.createElement('div');
+  block.className="q-block";
+  const stem = document.createElement('span');
+  stem.className="q-stem";
+  const parts = q.prompt.split("___________");
+  stem.appendChild(document.createTextNode(parts[0]));
+  const sel = document.createElement('select');
+  sel.className="match-select";
+  sel.style.display="inline-block";
+  sel.style.width="140px";
+  sel.style.margin="0 6px";
+  const blank=document.createElement('option');
+  blank.value=""; blank.textContent="— pilih —";
+  sel.appendChild(blank);
+  q.options.forEach(opt=>{
+    const o=document.createElement('option');
+    o.value=opt;o.textContent=opt;
+    sel.appendChild(o);
+  });
+  sel.onchange=()=>{userAnswers[q.id]=sel.value; updateProgress();};
+  stem.appendChild(sel);
+  stem.appendChild(document.createTextNode(parts[1]||""));
+  block.appendChild(stem);
+  container.appendChild(block);
+}
+
+function renderText(container, q){
+  const block = document.createElement('div');
+  block.className="q-block";
+  const stem = document.createElement('div');
+  stem.className="q-stem";
+  stem.textContent=q.prompt;
+  block.appendChild(stem);
+  const input = document.createElement('input');
+  input.className="line-ans";
+  input.type="text";
+  input.placeholder="Tulis jawapan anda...";
+  input.oninput = ()=>{ userAnswers[q.id]=input.value; updateProgress(); };
+  block.appendChild(input);
+  container.appendChild(block);
+}
+
+function renderSentence(container, q){
+  const block = document.createElement('div');
+  block.className="q-block";
+  const stem = document.createElement('div');
+  stem.className="q-stem";
+  stem.textContent=q.prompt;
+  block.appendChild(stem);
+  const input = document.createElement('input');
+  input.className="line-ans";
+  input.type="text";
+  input.placeholder="Susun ayat lengkap di sini...";
+  input.oninput = ()=>{ userAnswers[q.id]=input.value; updateProgress(); };
+  block.appendChild(input);
+  container.appendChild(block);
+}
+
+function renderAll(){
+  const bySection = {1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[],10:[]};
+  questions.forEach(q=>bySection[q.section].push(q));
+
+  for(let s=1;s<=10;s++){
+    const container = document.getElementById('sec'+s);
+    bySection[s].forEach(q=>{
+      if(s===4){
+        // special label-grid item
+        const item = document.createElement('div');
+        item.className="label-item";
+        const span=document.createElement('span');
+        span.textContent=q.prompt;
+        item.appendChild(span);
+        const sel=document.createElement('select');
+        const blank=document.createElement('option');
+        blank.value="";blank.textContent="—";
+        sel.appendChild(blank);
+        q.options.forEach(opt=>{
+          const o=document.createElement('option');
+          o.value=opt;o.textContent=opt;
+          sel.appendChild(o);
+        });
+        sel.onchange=()=>{userAnswers[q.id]=sel.value; updateProgress();};
+        item.appendChild(sel);
+        container.appendChild(item);
+        return;
+      }
+      if(q.type==="mcq") renderMCQ(container,q);
+      else if(q.type==="match") renderMatch(container,q);
+      else if(q.type==="select") renderSelect(container,q);
+      else if(q.type==="text") renderText(container,q);
+      else if(q.type==="sentence") renderSentence(container,q);
+    });
+  }
+  updateProgress();
+}
+
+function updateProgress(){
+  const total = questions.length;
+  const answered = questions.filter(q=>userAnswers[q.id] && userAnswers[q.id].trim()!=="").length;
+  const pct = Math.round((answered/total)*100);
+  document.getElementById('progFill').style.width = pct+"%";
+  document.getElementById('progLabel').textContent = `${answered} / ${total} soalan dijawab`;
+}
+
+/* ============== SCORING ============== */
+function normalize(s){
+  return (s||"").toString().toLowerCase().trim().replace(/\s+/g,' ').replace(/[.]+$/,'');
+}
+
+function gradeExam(){
+  let score=0;
+  const reviewBySection = {};
+  questions.forEach(q=>{
+    const ua = userAnswers[q.id] || "";
+    let correct=false;
+    if(q.type==="sentence"){
+      correct = normalize(ua)===normalize(q.answer);
+    } else if(q.type==="text"){
+      // lenient contains-check for comprehension answers
+      const n = normalize(ua);
+      const a = normalize(q.answer);
+      correct = n.length>0 && (n===a || a.includes(n) && n.length>4) ;
+      // stronger: require key noun match
+      correct = n===a;
+      if(!correct && n.length>3 && a.includes(n)) correct = false; // keep strict equality mainly
+    } else {
+      correct = normalize(ua)===normalize(q.answer);
+    }
+    if(correct) score+=q.points;
+    if(!reviewBySection[q.section]) reviewBySection[q.section]=[];
+    reviewBySection[q.section].push({q, ua, correct});
+  });
+  return {score, total:questions.length, reviewBySection};
+}
+
+const sectionTitles = {
+  1:"1. Bulatkan perkataan yang betul",
+  2:"2. Padankan gambar — Pantai (set 1)",
+  3:"3. Padankan gambar — Pantai (set 2)",
+  4:"4. Labelkan anggota badan",
+  5:"5. Kata Ganti Nama",
+  6:"6. Kata Adjektif Rupa Paras",
+  7:"7. Pemahaman petikan",
+  8:"8. Padankan ayat dengan gambar",
+  9:"9. Susun ayat",
+  10:"10. Pilih ayat yang sesuai"
+};
+
+function showResults(){
+  const {score,total,reviewBySection} = gradeExam();
+  const pct = Math.round((score/total)*100);
+  document.getElementById('examScreen').style.display='none';
+  const rs = document.getElementById('resultsScreen');
+  rs.style.display='block';
+  document.getElementById('scoreRing').style.setProperty('--pct', pct);
+  document.getElementById('scoreNum').textContent = pct+"%";
+  document.getElementById('scoreText').textContent = `Markah Anda: ${score} / ${total}`;
+  let grade = "Cuba lagi! Anda boleh lakukan dengan lebih baik. 💪";
+  if(pct>=90) grade = "Cemerlang! Tahniah! 🌟";
+  else if(pct>=75) grade = "Baik sekali! 🎉";
+  else if(pct>=50) grade = "Boleh diperbaiki lagi 🙂";
+  document.getElementById('gradeText').textContent = grade;
+
+  const name = document.getElementById('studentName').value || "—";
+  const cls = document.getElementById('studentClass').value || "—";
+  document.getElementById('studentInfoOut').textContent = `Nama: ${name}   |   Kelas: ${cls}`;
+
+  const reviewArea = document.getElementById('reviewArea');
+  reviewArea.innerHTML = "";
+  for(let s=1;s<=10;s++){
+    const items = reviewBySection[s];
+    if(!items) continue;
+    const block = document.createElement('div');
+    block.className="review-block";
+    const h = document.createElement('h4');
+    h.textContent = sectionTitles[s];
+    block.appendChild(h);
+    items.forEach(it=>{
+      const line = document.createElement('div');
+      line.className="review-line";
+      const mark = document.createElement('span');
+      mark.className = "mark " + (it.correct?"correct":"wrong");
+      mark.textContent = it.correct ? "✓" : "✗";
+      line.appendChild(mark);
+      const textWrap = document.createElement('div');
+      const promptText = document.createElement('div');
+      promptText.textContent = it.q.prompt;
+      promptText.style.marginBottom="2px";
+      textWrap.appendChild(promptText);
+      const ansLine = document.createElement('div');
+      if(it.correct){
+        ansLine.innerHTML = `<span class="your-ans">Jawapan anda: <strong>${it.ua||"(tiada)"}</strong></span>`;
+      } else {
+        ansLine.innerHTML = `<span class="your-ans">Jawapan anda: <strong>${it.ua||"(tiada)"}</strong></span> &nbsp;→&nbsp; <span class="correct-ans">Jawapan betul: ${it.q.answer}</span>`;
+      }
+      textWrap.appendChild(ansLine);
+      line.appendChild(textWrap);
+      block.appendChild(line);
+    });
+    reviewArea.appendChild(block);
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.getElementById('submitBtn').onclick = ()=>{
+  const total = questions.length;
+  const answered = questions.filter(q=>userAnswers[q.id] && userAnswers[q.id].trim()!=="").length;
+  if(answered < total){
+    const proceed = confirm(`Anda baru menjawab ${answered} daripada ${total} soalan. Hantar juga?`);
+    if(!proceed) return;
+  }
+  showResults();
+};
+
+document.getElementById('restartBtn').onclick = ()=>{
+  location.reload();
+};
+
+renderAll();
+</script>
+</body>
+</html>
